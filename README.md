@@ -4,15 +4,15 @@ WCDK R2DBC 是一个基于 Spring Boot、Spring Data R2DBC 和 Project Reactor �
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Java 21](https://img.shields.io/badge/Java-21-green.svg)](https://www.oracle.com/java/)
-[![Spring Boot 3.5](https://img.shields.io/badge/Spring%20Boot-3.5.x-brightgreen.svg)](https://spring.io/projects/spring-boot)
+[![Spring Boot 4.1](https://img.shields.io/badge/Spring%20Boot-4.1.x-brightgreen.svg)](https://spring.io/projects/spring-boot)
 
 ## 项目简介
 
-WCDK R2DBC 是一个面向 **Spring Boot 3.5.x、Spring Data R2DBC 和 Project Reactor** 的响应式数据库访问框架，适用于 Spring WebFlux 微服务和响应式业务系统。它提供 Repository 动态代理、响应式 CRUD、派生查询、QueryWrapper、事务、多数据源、逻辑删除、XML SQL 以及达梦、PostgreSQL、MySQL 和 Oracle 数据库方言支持。
+WCDK R2DBC 是一个面向 **Spring Boot 4.1.x、Spring Data R2DBC 和 Project Reactor** 的响应式数据库访问框架，适用于 Spring WebFlux 微服务和响应式业务系统。它提供 Repository 动态代理、响应式 CRUD、派生查询、QueryWrapper、事务、多数据源、逻辑删除、XML SQL 以及达梦、PostgreSQL、MySQL 和 Oracle 数据库方言支持。
 
 ## Project Overview
 
-WCDK R2DBC is a reactive database access framework for **Spring Boot 3.5.x, Spring Data R2DBC, and Project Reactor**. It is designed for Spring WebFlux microservices and reactive applications, providing dynamic Repository proxies, reactive CRUD, derived queries, QueryWrapper, transactions, multi-datasource routing, logical deletion, XML SQL, and dialect support for Dameng, PostgreSQL, MySQL, and Oracle.
+WCDK R2DBC is a reactive database access framework for **Spring Boot 4.1.x, Spring Data R2DBC, and Project Reactor**. It is designed for Spring WebFlux microservices and reactive applications, providing dynamic Repository proxies, reactive CRUD, derived queries, QueryWrapper, transactions, multi-datasource routing, logical deletion, XML SQL, and dialect support for Dameng, PostgreSQL, MySQL, and Oracle.
 
 ## 为什么选择 WCDK R2DBC？
 
@@ -84,10 +84,10 @@ WCDK R2DBC is a reactive database access framework for **Spring Boot 3.5.x, Spri
 
 ## 环境要求
 
-当前版本基于 Spring Boot 3.5.16 / JDK 21；其他主版本和数据库版本需在目标环境另行验证。
+当前版本基于 Spring Boot 4.1.3 / JDK 21；其他主版本和数据库版本需在目标环境另行验证。
 
 - Java 21（本项目 Maven 构建限定 JDK 21）
-- Spring Boot 3.5.x
+- Spring Boot 4.1.x
 - Maven 3.9+
 - 对应数据库的 R2DBC 驱动
 
@@ -99,7 +99,7 @@ WCDK R2DBC is a reactive database access framework for **Spring Boot 3.5.x, Spri
 <dependency>
     <groupId>io.github.wcdk</groupId>
     <artifactId>wcdk-r2dbc</artifactId>
-    <version>3.5.16</version>
+    <version>4.1.3.1</version>
 </dependency>
 
 <!-- 按实际数据库选择一个驱动 -->
