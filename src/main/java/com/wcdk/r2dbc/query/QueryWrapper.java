@@ -1,15 +1,25 @@
 package com.wcdk.r2dbc.query;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * 基础查询条件构造器。
  * @author wcdk
  */
 public class QueryWrapper<T> {
+
+    /**
+     * 可序列化的实体 Getter 方法引用。
+     * @author wcdk
+     */
+    @FunctionalInterface
+    public interface SFunction<T, R> extends Function<T, R>, Serializable {
+    }
 
     private final List<OrderBy> orderByList = new ArrayList<>();
     private SqlExpression expression = new SqlExpression.Empty();
@@ -48,11 +58,27 @@ public class QueryWrapper<T> {
     }
 
     /**
+     * 通过实体 Getter 方法引用设置等于条件。
+     * @author wcdk
+     */
+    public QueryWrapper<T> eq(SFunction<T, ?> field, Object value) {
+        return eq(LambdaPropertyResolver.columnName(field), value);
+    }
+
+    /**
      * 添加不等于条件。
      * @author wcdk
      */
     public QueryWrapper<T> ne(String column, Object value) {
         return condition(column, "<>", value);
+    }
+
+    /**
+     * 通过实体 Getter 方法引用设置不等于条件。
+     * @author wcdk
+     */
+    public QueryWrapper<T> ne(SFunction<T, ?> field, Object value) {
+        return ne(LambdaPropertyResolver.columnName(field), value);
     }
 
     /**
@@ -64,11 +90,27 @@ public class QueryWrapper<T> {
     }
 
     /**
+     * 通过实体 Getter 方法引用设置大于条件。
+     * @author wcdk
+     */
+    public QueryWrapper<T> gt(SFunction<T, ?> field, Object value) {
+        return gt(LambdaPropertyResolver.columnName(field), value);
+    }
+
+    /**
      * 添加大于等于条件。
      * @author wcdk
      */
     public QueryWrapper<T> ge(String column, Object value) {
         return condition(column, ">=", value);
+    }
+
+    /**
+     * 通过实体 Getter 方法引用设置大于等于条件。
+     * @author wcdk
+     */
+    public QueryWrapper<T> ge(SFunction<T, ?> field, Object value) {
+        return ge(LambdaPropertyResolver.columnName(field), value);
     }
 
     /**
@@ -80,11 +122,27 @@ public class QueryWrapper<T> {
     }
 
     /**
+     * 通过实体 Getter 方法引用设置小于条件。
+     * @author wcdk
+     */
+    public QueryWrapper<T> lt(SFunction<T, ?> field, Object value) {
+        return lt(LambdaPropertyResolver.columnName(field), value);
+    }
+
+    /**
      * 添加小于等于条件。
      * @author wcdk
      */
     public QueryWrapper<T> le(String column, Object value) {
         return condition(column, "<=", value);
+    }
+
+    /**
+     * 通过实体 Getter 方法引用设置小于等于条件。
+     * @author wcdk
+     */
+    public QueryWrapper<T> le(SFunction<T, ?> field, Object value) {
+        return le(LambdaPropertyResolver.columnName(field), value);
     }
 
     /**
@@ -96,11 +154,27 @@ public class QueryWrapper<T> {
     }
 
     /**
+     * 通过实体 Getter 方法引用设置模糊匹配条件。
+     * @author wcdk
+     */
+    public QueryWrapper<T> like(SFunction<T, ?> field, Object value) {
+        return like(LambdaPropertyResolver.columnName(field), value);
+    }
+
+    /**
      * 添加集合包含条件。
      * @author wcdk
      */
     public QueryWrapper<T> in(String column, Iterable<?> values) {
         return condition(column, "IN", values);
+    }
+
+    /**
+     * 通过实体 Getter 方法引用设置集合包含条件。
+     * @author wcdk
+     */
+    public QueryWrapper<T> in(SFunction<T, ?> field, Iterable<?> values) {
+        return in(LambdaPropertyResolver.columnName(field), values);
     }
 
     /**
@@ -112,11 +186,27 @@ public class QueryWrapper<T> {
     }
 
     /**
+     * 通过实体 Getter 方法引用设置数组包含条件。
+     * @author wcdk
+     */
+    public QueryWrapper<T> inArray(SFunction<T, ?> field, Object values) {
+        return inArray(LambdaPropertyResolver.columnName(field), values);
+    }
+
+    /**
      * 添加集合不包含条件。
      * @author wcdk
      */
     public QueryWrapper<T> notIn(String column, Iterable<?> values) {
         return condition(column, "NOT IN", values);
+    }
+
+    /**
+     * 通过实体 Getter 方法引用设置集合不包含条件。
+     * @author wcdk
+     */
+    public QueryWrapper<T> notIn(SFunction<T, ?> field, Iterable<?> values) {
+        return notIn(LambdaPropertyResolver.columnName(field), values);
     }
 
     /**
@@ -128,6 +218,14 @@ public class QueryWrapper<T> {
     }
 
     /**
+     * 通过实体 Getter 方法引用设置数组不包含条件。
+     * @author wcdk
+     */
+    public QueryWrapper<T> notInArray(SFunction<T, ?> field, Object values) {
+        return notInArray(LambdaPropertyResolver.columnName(field), values);
+    }
+
+    /**
      * 添加为空条件。
      * @author wcdk
      */
@@ -136,11 +234,27 @@ public class QueryWrapper<T> {
     }
 
     /**
+     * 通过实体 Getter 方法引用设置为空条件。
+     * @author wcdk
+     */
+    public QueryWrapper<T> isNull(SFunction<T, ?> field) {
+        return isNull(LambdaPropertyResolver.columnName(field));
+    }
+
+    /**
      * 添加不为空条件。
      * @author wcdk
      */
     public QueryWrapper<T> isNotNull(String column) {
         return condition(column, "IS NOT NULL", null);
+    }
+
+    /**
+     * 通过实体 Getter 方法引用设置不为空条件。
+     * @author wcdk
+     */
+    public QueryWrapper<T> isNotNull(SFunction<T, ?> field) {
+        return isNotNull(LambdaPropertyResolver.columnName(field));
     }
 
     /**
@@ -181,11 +295,27 @@ public class QueryWrapper<T> {
     }
 
     /**
+     * 通过实体 Getter 方法引用设置升序排序。
+     * @author wcdk
+     */
+    public QueryWrapper<T> orderByAsc(SFunction<T, ?> field) {
+        return orderByAsc(LambdaPropertyResolver.columnName(field));
+    }
+
+    /**
      * 按字段降序排序。
      * @author wcdk
      */
     public QueryWrapper<T> orderByDesc(String column) {
         return orderBy(column, false);
+    }
+
+    /**
+     * 通过实体 Getter 方法引用设置降序排序。
+     * @author wcdk
+     */
+    public QueryWrapper<T> orderByDesc(SFunction<T, ?> field) {
+        return orderByDesc(LambdaPropertyResolver.columnName(field));
     }
 
     /**

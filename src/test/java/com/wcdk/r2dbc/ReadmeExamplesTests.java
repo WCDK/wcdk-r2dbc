@@ -31,7 +31,12 @@ class ReadmeExamplesTests {
         import lombok.RequiredArgsConstructor;
         import reactor.core.publisher.*;
         """;
-    private static final String USER = "record User(Long id, String userName, String email, Integer status) {}\n";
+    private static final String USER = """
+            record User(Long id, String userName, String email, Integer status) {
+                public Long getId() { return id; }
+                public Integer getStatus() { return status; }
+            }
+            """;
     private static final String REPOSITORY = """
         interface UserRepository extends BaseRepository<User> {
             Flux<User> findByStatus(Integer status);
