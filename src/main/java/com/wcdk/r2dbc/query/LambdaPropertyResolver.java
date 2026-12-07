@@ -3,6 +3,8 @@ package com.wcdk.r2dbc.query;
 import com.wcdk.r2dbc.repository.metadata.RepositoryMetadata;
 
 import java.io.Serializable;
+import java.lang.invoke.MethodHandleInfo;
+import java.lang.invoke.MethodType;
 import java.lang.invoke.SerializedLambda;
 import java.lang.reflect.Method;
 
@@ -37,6 +39,22 @@ public interface LambdaPropertyResolver {
     }
 
     /**
+     * 从 Getter 方法引用推断实体类型并获取映射列。
+     * @author wcdk
+     */
+    static String columnName(Serializable getter) {
+        SerializedLambda lambda = Default.serializedLambda(getter);
+        int kind = lambda.getImplMethodKind();
+        if (lambda.getCapturedArgCount() != 0
+                || (kind != MethodHandleInfo.REF_invokeVirtual && kind != MethodHandleInfo.REF_invokeInterface)) {
+            throw new IllegalArgumentException("Lambda 字段必须使用实体 Getter 方法引用");
+        }
+        Class<?> entityClass = MethodType.fromMethodDescriptorString(
+                lambda.getInstantiatedMethodType(), getter.getClass().getClassLoader()).parameterType(0);
+        return Default.INSTANCE.resolve(lambda, metadata(entityClass)).rawName();
+    }
+
+    /**
      * 默认 Lambda 属性解析实现。
      * @author wcdk
      */
@@ -59,11 +77,21 @@ public interface LambdaPropertyResolver {
             if (metadata == null) {
                 throw new IllegalArgumentException("实体元数据不能为空");
             }
+            return resolve(serializedLambda(getter), metadata);
+        }
+
+        private RepositoryMetadata.FieldColumn resolve(SerializedLambda lambda, RepositoryMetadata metadata) {
+            return metadata.columnByName(propertyName(lambda.getImplMethodName()));
+        }
+
+        private static SerializedLambda serializedLambda(Serializable getter) {
+            if (getter == null) {
+                throw new IllegalArgumentException("Lambda 字段不能为空");
+            }
             try {
                 Method writeReplace = getter.getClass().getDeclaredMethod("writeReplace");
                 writeReplace.setAccessible(true);
-                SerializedLambda lambda = (SerializedLambda) writeReplace.invoke(getter);
-                return metadata.columnByName(propertyName(lambda.getImplMethodName()));
+                return (SerializedLambda) writeReplace.invoke(getter);
             } catch (ReflectiveOperationException | ClassCastException exception) {
                 throw new IllegalArgumentException("无法解析 Lambda 字段，请使用实体 Getter 方法引用", exception);
             }

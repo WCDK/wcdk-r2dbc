@@ -437,27 +437,30 @@ SQL 命令类型为 `com.wcdk.r2dbc.execution.SqlCommandType`，包含 `INSERT`�
 
 ## QueryWrapper
 
-当前 QueryWrapper 位于 `com.wcdk.r2dbc.query`，推荐使用条件表达式 API：
+`QueryWrapper<T>` 位于 `com.wcdk.r2dbc.query`。条件和排序的字段参数支持实体 Getter 方法引用和字符串，两种写法可以在同一个查询中混用。Getter 对应的数据库列由实体元数据解析，包括继承的属性和 `@Column` 映射。
 
 ```java
 import com.wcdk.r2dbc.query.QueryWrapper;
+import java.util.List;
 
-QueryWrapper<User> wrapper = new QueryWrapper<>();
-wrapper.eq("status", 1)
-       .and(nested -> nested
-               .like("email", "%@example.com")
-               .or(or -> or.isNull("user_name")
-                          .eq("user_name", "管理员")))
-       .orderByDesc("id")
-       .limit(20)
-       .offset(0);
+QueryWrapper<User> wrapper = new QueryWrapper<User>()
+        .eq(User::getStatus, 1)
+        .and(nested -> nested
+                .like("email", "%@example.com")
+                .or(alternative -> alternative.in(User::getId, List.of(1L, 2L))))
+        .orderByDesc(User::getId)
+        .limit(20)
+        .offset(0);
 
 Flux<User> users = userRepository.selectList(wrapper);
 ```
 
-常用方法：
+字段参数使用 `User::getStatus` 这类 Getter 方法引用。传入 `user -> user.getStatus()` 形式的表达式会抛出 `IllegalArgumentException`。`and` 和 `or` 接收用于构建嵌套条件的 Lambda，例如上面的 `nested -> ...`。
 
-`eq`、`ne`、`gt`、`ge`、`lt`、`le`、`like`、`in`、`inArray`、`notIn`、`notInArray`、`isNull`、`isNotNull`、`and`、`or`、`orderByAsc`、`orderByDesc`、`limit`、`offset`、`page`。
+- 比较与匹配使用 `eq`、`ne`、`gt`、`ge`、`lt`、`le`、`like`。
+- 集合条件使用 `in`、`notIn`，数组条件使用 `inArray`、`notInArray`。
+- 空值判断使用 `isNull`、`isNotNull`，排序使用 `orderByAsc`、`orderByDesc`。
+- 分组使用 `and`、`or`，分页使用 `limit`、`offset`、`page`。
 
 `and` / `or` 会先生成条件表达式树，再渲染为 SQL。连续普通条件默认使用 `AND`，
 同一种连续逻辑会合并；混用 `AND` / `OR` 时会保留括号来维持优先级。以下示例仅展示

@@ -1,6 +1,7 @@
 package com.wcdk.r2dbc.query;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.data.relational.core.mapping.Column;
 
 import java.util.List;
 import java.util.ArrayList;
@@ -9,6 +10,39 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class QueryWrapperTests {
+
+    @Test
+    void getterReferencesUseMappedColumnsInConditionsAndSorting() {
+        QueryWrapper<LambdaEntity> wrapper = new QueryWrapper<LambdaEntity>()
+                .eq(LambdaEntity::getName, "alice")
+                .or(nested -> nested.in(LambdaEntity::getName, List.of("bob"))
+                        .isNotNull(LambdaEntity::getName))
+                .orderByDesc(LambdaEntity::getName);
+        QueryWrapper<LambdaEntity> expected = new QueryWrapper<LambdaEntity>()
+                .eq("display_name", "alice")
+                .or(nested -> nested.in("display_name", List.of("bob")).isNotNull("display_name"))
+                .orderByDesc("display_name");
+
+        assertThat(wrapper.expression()).isEqualTo(expected.expression());
+        assertThat(wrapper.copy().orderByList()).isEqualTo(expected.orderByList());
+        assertThatThrownBy(() -> wrapper.eq(entity -> entity.getName(), "alice"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Getter");
+    }
+
+    /** 用于验证继承 Getter 与实体列映射。 */
+    private static class LambdaEntity extends LambdaBase {
+    }
+
+    /** 提供带列名映射的继承属性。 */
+    private static class LambdaBase {
+        @Column("display_name")
+        private String name;
+
+        public String getName() {
+            return name;
+        }
+    }
 
     @Test
     void copyCanBeLimitedWithoutMutatingCaller() {
