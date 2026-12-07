@@ -40,6 +40,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -200,7 +201,8 @@ final class XmlRepositoryExecutor implements RepositoryMethodExecutor {
 
         String discriminatorColumn = resultMap.discriminatorColumn();
         if (StringUtils.hasText(discriminatorColumn)) {
-            Object value = resultMapColumn(row, discriminatorColumn, resultMap);
+            String actual = findResultColumn(row, discriminatorColumn).orElse(discriminatorColumn);
+            Object value = resultMapColumn(row, discriminatorColumn, actual, resultMap);
             String reference = resultMap.discriminatorMappings().get(String.valueOf(value));
             if (!StringUtils.hasText(reference)) {
                 throw new IllegalStateException("resultMap " + resultMapId + " discriminator property/column "
@@ -210,17 +212,22 @@ final class XmlRepositoryExecutor implements RepositoryMethodExecutor {
         }
         Map<String, Object> values = new LinkedHashMap<>();
         resultMap.idMappings().forEach((column, property) ->
-                values.put(property, resultMapColumn(row, column, resultMap)));
+                findResultColumn(row, column).ifPresent(actual ->
+                        values.put(property, resultMapColumn(row, column, actual, resultMap))));
         resultMap.associationMappings().forEach((property, reference) ->
                 values.put(property, mapRowByResultMap(row, reference)));
         return sqlExecutionEngine.mapProperties(values, resolveClass(resultMap.type()), resultMapId);
     }
 
-    private Object resultMapColumn(Row row, String column, ResultMapDefinition resultMap) {
+    private Optional<String> findResultColumn(Row row, String column) {
+        return row.getMetadata().getColumnMetadatas().stream()
+                .map(io.r2dbc.spi.ColumnMetadata::getName)
+                .filter(name -> name.equalsIgnoreCase(column))
+                .findFirst();
+    }
+
+    private Object resultMapColumn(Row row, String column, String actual, ResultMapDefinition resultMap) {
         try {
-            String actual = row.getMetadata().getColumnMetadatas().stream()
-                    .map(io.r2dbc.spi.ColumnMetadata::getName)
-                    .filter(name -> name.equalsIgnoreCase(column)).findFirst().orElse(column);
             return row.get(actual);
         } catch (RuntimeException error) {
             throw new IllegalStateException("resultMap " + resultMap.id() + " column " + column

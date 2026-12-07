@@ -12,7 +12,7 @@
     <artifactId>wcdk-r2dbc</artifactId>
     <name>wcdk-r2dbc</name>
     <description>WCDK R2DBC 响应式数据库访问框架</description>
-    <version>4.1.3.2</version>
+    <version>4.1.3.3</version>
     <url>https://github.com/WCDK/wcdk-r2dbc</url>
     <licenses>
         <license>
