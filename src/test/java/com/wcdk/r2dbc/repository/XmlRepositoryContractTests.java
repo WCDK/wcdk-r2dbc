@@ -18,7 +18,11 @@ class XmlRepositoryContractTests {
     record Entity(String name) {}
     record Address(String city) {}
     record Nested(String name, Address address) {}
-    static class Mutable { String name; }
+    static class Mutable {
+        String name;
+        String status = "default";
+        String city = "default";
+    }
     static class Immutable {
         final String name;
         Immutable(String name) { this.name = name; }
@@ -68,14 +72,18 @@ class XmlRepositoryContractTests {
         var registry = mock(RepositoryXmlRegistry.class);
         register(registry, new ResultMapDefinition.Builder("entity", Entity.class.getName()).addIdMapping("NAME", "name").build());
         register(registry, new ResultMapDefinition.Builder("immutable", Immutable.class.getName()).addIdMapping("NAME", "name").build());
-        register(registry, new ResultMapDefinition.Builder("mutable", Mutable.class.getName()).addIdMapping("NAME", "name").build());
+        register(registry, new ResultMapDefinition.Builder("mutable", Mutable.class.getName())
+                .addIdMapping("NAME", "name").addIdMapping("status", "status").build());
         register(registry, new ResultMapDefinition.Builder("address", Address.class.getName()).addIdMapping("city", "city").build());
         register(registry, new ResultMapDefinition.Builder("nested", Nested.class.getName()).addIdMapping("name", "name")
                 .addAssociationMapping("address", "address").build());
         var executor = executor(operationsForRow(), registry);
         assertThat(read(executor, "entity")).isEqualTo(new Entity("alice"));
         assertThat(((Immutable) read(executor, "immutable")).name).isEqualTo("alice");
-        assertThat(((Mutable) read(executor, "mutable")).name).isEqualTo("alice");
+        Mutable mutable = (Mutable) read(executor, "mutable");
+        assertThat(mutable.name).isEqualTo("alice");
+        assertThat(mutable.status).isEqualTo("default");
+        assertThat(mutable.city).isEqualTo("default");
         assertThat(read(executor, "nested")).isEqualTo(new Nested("alice", new Address("Shanghai")));
     }
 
